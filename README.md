@@ -1,5 +1,3 @@
-# dannyush-pfsense-suricata-IDS-IPS-Lab-exercise-
-pfSense home lab with network segmentation (LAN, DMZ, STAFF, GUEST) and Suricata IDS/IPS, tested with Nikto attacks from Kali Linux and tuned by suppressing false-positive alerts.
 # Suricata IDS/IPS on pfSense: Home Lab
 
 A hands-on network security project: deploy **Suricata** on a **pfSense** firewall in a virtual lab, detect real scanning and exploit-probe traffic from Kali Linux, reduce alert noise, and then switch Suricata into **blocking (IPS) mode** to stop an attacker automatically.
@@ -56,21 +54,21 @@ Before any testing, I confirmed the DMZ web server was listening and reachable, 
 
 
 
-![Apache listening on port 80](screenshots/apache_listening_1.png)
+![Apache listening on port 80](apache_listening.png)
 
 
 *Apache2 listening on port 80 on dmz-server (192.168.30.100).*
 
 
 
-![curl to the DMZ web server](screenshots/Annotation_2026-12-14_122320_1.png)
+![curl to the DMZ web server](Annotation%202026-12-14%20122320.png)
 
 
 *Kali reaches the DMZ web server through pfSense (`HTTP/1.1 200 OK`).*
 
 
 
-![VirtualBox snapshot tree](screenshots/Annotation_2026-12-14_122552_1.png)
+![VirtualBox snapshot tree](Annotation%202026-12-14%20122552.png)
 
 
 *Snapshot chain (`before-suricata` → `before-ips-blocking`) used to roll back safely.*
@@ -81,7 +79,7 @@ Suricata was installed from the pfSense package manager (after upgrading pfSense
 
 
 
-![ET Open rules installed](screenshots/et-update_1.png)
+![ET Open rules installed](et-update.png)
 
 
 *Rule update succeeded; only Emerging Threats Open is enabled.*
@@ -90,7 +88,7 @@ Suricata runs one instance per interface, both in **alert-only** mode at this st
 
 
 
-![Suricata interfaces in IDS mode](screenshots/final-interfaces-ids-mode_1.png)
+![Suricata interfaces in IDS mode](final-interfaces-ids-mode.png)
 
 
 *LAN (em1) and DMZ (em2) instances running with blocking disabled.*
@@ -103,14 +101,14 @@ Kali scanned the DMZ web server across the firewall. Nmap's HTTP scripts send an
 
 
 
-![Nmap scan from Kali](screenshots/nmap-attack_1.png)
+![Nmap scan from Kali](nmap-attack.png)
 
 
 *`nmap -sV --script=http-title 192.168.30.100` identifies Apache 2.4.66.*
 
 
 
-![Nmap User-Agent alerts on LAN](screenshots/suricata-nmap-alert_1.png)
+![Nmap User-Agent alerts on LAN](suricata-nmap-alert.png)
 
 
 *`ET SCAN Possible Nmap User-Agent Observed` (SID 2024364), source 192.168.1.100.*
@@ -121,14 +119,14 @@ From the DMZ server I scanned the firewall's DMZ address (192.168.30.1). Before 
 
 
 
-![Nmap from the DMZ](screenshots/dmz-nmap-scan-command_1.png)
+![Nmap from the DMZ](dmz-nmap-scan-command.png)
 
 
 *Before hardening: DNS (53), HTTP (80) and HTTPS (443) are open from the DMZ.*
 
 
 
-![DMZ Nmap alerts](screenshots/dmz-alert-nmap-useragent_1.png)
+![DMZ Nmap alerts](dmz-alert-nmap-useragent.png)
 
 
 *The DMZ instance raises the same Nmap User-Agent alert.*
@@ -137,14 +135,14 @@ Next, Nikto (a web vulnerability scanner) ran against the firewall's web interfa
 
 
 
-![Nikto from the DMZ](screenshots/attack_1.png)
+![Nikto from the DMZ](attack.png)
 
 
 *Nikto: 8,219 requests in 33 seconds, 7 findings (mostly missing security headers).*
 
 
 
-![Exploit signature alerts on DMZ](screenshots/attempt_1.png)
+![Exploit signature alerts on DMZ](attempt.png)
 
 
 *Priority-1 alerts for Cisco ASA (CVE-2020-3452), F5 TMUI (CVE-2020-5902) and a "Host header ambiguous" alert.*
@@ -157,14 +155,14 @@ The same Nikto scan was run from Kali against the firewall's LAN address to comp
 
 
 
-![Nikto from Kali](screenshots/nikto-lan-side_1.png)
+![Nikto from Kali](nikto-lan-side.png)
 
 
 *Nikto against 192.168.1.1 (8,189 requests, 7 findings).*
 
 
 
-![LAN exploit alerts before tuning](screenshots/lan-alerts-before-turning_1.png)
+![LAN exploit alerts before tuning](lan-alerts-before-turning.png)
 
 
 *The LAN instance shows the same exploit signatures plus the noisy HTTP Host header alert.*
@@ -175,7 +173,7 @@ Findings from step 3b showed the DMZ could reach the firewall's management ports
 
 
 
-![DMZ rules](screenshots/dmz_rule_list_1.png)
+![DMZ rules](dmz_rule_list.png)
 
 
 *The block rule sits above the other DMZ rules.*
@@ -184,28 +182,28 @@ The rescan now shows only DNS (53) reachable. Nikto can no longer connect.
 
 
 
-![Nmap after the rule](screenshots/dmz-nmap-after-hardening-rule_1.png)
+![Nmap after the rule](dmz-nmap-after-hardening-rule.png)
 
 
 *After the rule, only 53/tcp (DNS) is open. Ports 80 and 443 are filtered.*
 
 
 
-![Nikto fails after the rule](screenshots/nikto_fail_1.png)
+![Nikto fails after the rule](nikto_fail.png)
 
 
 *`[FAIL] Unable to connect to 192.168.30.1:80`*
 
 
 
-![Firewall log, filtered](screenshots/block-dmz-to-firewall_1.png)
+![Firewall log, filtered](block-dmz-to-firewall.png)
 
 
 *Firewall log filtered to the DMZ interface, blocked traffic, destination port 80: 32 matched entries.*
 
 
 
-![Firewall log, blocked scan ports](screenshots/firewall-log-dmz-block_1.png)
+![Firewall log, blocked scan ports](firewall-log-dmz-block.png)
 
 
 *Because the rule covers a range, the scan's SYN packets to other ports in 80-443 (110, 143, 161, 199, 212, ...) were blocked too.*
@@ -214,7 +212,7 @@ Suricata also stopped alerting. The firewall dropped the connection attempts bef
 
 
 
-![No new DMZ alerts after the block](screenshots/dmz-alerts-no-new-after-block_1.png)
+![No new DMZ alerts after the block](dmz-alerts-no-new-after-block.png)
 
 
 *The newest DMZ alert is still the pre-hardening run; the rescan and second Nikto run produced none.*
@@ -227,7 +225,7 @@ Suricata also stopped alerting. The firewall dropped the connection attempts bef
 
 
 
-![Suppress list](screenshots/suppress-list-lan_1.png)
+![Suppress list](suppress-list-lan.png)
 
 
 *Suppression list entry: `suppress gen_id 1, sig_id 2221015`.*
@@ -236,7 +234,7 @@ After restarting Suricata and re-running Nikto, filtering the alert log by SID 2
 
 
 
-![Filtered by SID 2221015](screenshots/filtered-view_1.png)
+![Filtered by SID 2221015](filtered-view.png)
 
 
 *No new SID 2221015 alerts after the suppression.*
@@ -245,7 +243,7 @@ Other anomaly alerts (for example SID 2221028 "Host header invalid") were **deli
 
 
 
-![Other HTTP anomaly alerts still fire](screenshots/attack-log_1.png)
+![Other HTTP anomaly alerts still fire](attack-log.png)
 
 
 *Other HTTP anomaly signatures still alert during the rerun, as intended.*
@@ -256,7 +254,7 @@ The LAN instance initially raised `SURICATA UDPv4 invalid checksum` (SID 2200075
 
 
 
-![UDP invalid checksum alerts](screenshots/before-shot_1.png)
+![UDP invalid checksum alerts](before-shot.png)
 
 
 *Example of the false-positive alerts before the fix.*
@@ -267,7 +265,7 @@ To show active prevention, I enabled blocking on the LAN instance with these set
 
 
 
-![LAN blocking configuration](screenshots/lan-legacy-mode_1.png)
+![LAN blocking configuration](lan-legacy-mode.png)
 
 
 *Block Offenders on, Legacy Mode, Kill States on, block the source IP, Pass List: none.*
@@ -284,14 +282,14 @@ To show active prevention, I enabled blocking on the LAN instance with these set
 
 
 
-![Blocks table empty](screenshots/psu-before-shot_1.png)
+![Blocks table empty](psu-before-shot.png)
 
 
 *No hosts blocked.*
 
 
 
-![Baseline curl](screenshots/ips-before-attack_1.png)
+![Baseline curl](ips-before-attack.png)
 
 
 *Baseline request returns `301 Moved Permanently`.*
@@ -300,14 +298,14 @@ To show active prevention, I enabled blocking on the LAN instance with these set
 
 
 
-![Nikto interrupted](screenshots/ips-nikto-interrupted_1.png)
+![Nikto interrupted](ips-nikto-interrupted.png)
 
 
 *The scan hangs partway through, because the connection was cut mid-scan.*
 
 
 
-![Alerts at block time](screenshots/ips-alerts_1.png)
+![Alerts at block time](ips-alerts.png)
 
 
 *Suricata alerts at the time of the block (SID 2221028 and SID 2260002).*
@@ -316,7 +314,7 @@ To show active prevention, I enabled blocking on the LAN instance with these set
 
 
 
-![Kali blocked](screenshots/ips-kali-blocked_1.png)
+![Kali blocked](ips-kali-blocked.png)
 
 
 *`curl` times out and `ping` shows 100% packet loss.*
@@ -325,7 +323,7 @@ To show active prevention, I enabled blocking on the LAN instance with these set
 
 
 
-![pfctl block table](screenshots/ips-block-table_1.png)
+![pfctl block table](ips-block-table.png)
 
 
 *`pfctl -t snort2c -T show` lists 192.168.1.100.*
@@ -334,7 +332,7 @@ To show active prevention, I enabled blocking on the LAN instance with these set
 
 
 
-![Block removed](screenshots/pfsense-dashboard_1.png)
+![Block removed](pfsense-dashboard.png)
 
 
 *Block table entry deleted from the console.*
@@ -374,5 +372,4 @@ The final interface overview (see step 2) shows both instances back to Blocking 
 
 ## Notes
 
-- pfSense and Suricata timestamps are **7 hours ahead** of the Kali VM clocks (for example 10:47 on pfSense corresponds to 03:47 on Kali). The clocks are in different timezones; the events are the same.
-- This is an isolated lab. All scans were run against my own virtual machines only.
+- pfSense and Suricata timestamps are **7 hours ahead** of the Kali VM clocks (for example 10:47 on pfSense corresponds to 03:47 on K
